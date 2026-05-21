@@ -6,6 +6,8 @@ import { useContacts } from "../context/ContactContext";
 
 import { v4 as uuid } from "uuid";
 
+import "../App.css";
+
 const AddContact = () => {
   const navigate = useNavigate();
 
@@ -13,7 +15,14 @@ const AddContact = () => {
     useContacts();
 
   const [formData, setFormData] =
-    useState({
+    useState<{
+      firstName: string;
+      lastName: string;
+      email: string;
+      phone: string;
+      company: string;
+      status: "Active" | "Inactive";
+    }>({
       firstName: "",
       lastName: "",
       email: "",
@@ -50,21 +59,22 @@ const AddContact = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center p-6">
-      <div className="bg-white border border-slate-200 rounded-3xl shadow-sm p-10 w-full max-w-2xl">
-        <h1 className="text-4xl font-bold text-slate-800">
+    <div className="add-page">
+      <div className="form-card">
+        <h1 className="form-title">
           Add Contact
         </h1>
 
-        <p className="text-slate-500 mt-2 mb-8">
-          Create a new professional contact
+        <p className="form-subtitle">
+          Create a new professional
+          contact
         </p>
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-5"
+          className="contact-form"
         >
-          <div className="grid md:grid-cols-2 gap-5">
+          <div className="form-grid">
             <input
               type="text"
               name="firstName"
@@ -75,7 +85,7 @@ const AddContact = () => {
               onChange={
                 handleChange
               }
-              className="border border-slate-300 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-black"
+              className="form-input"
               required
             />
 
@@ -89,7 +99,7 @@ const AddContact = () => {
               onChange={
                 handleChange
               }
-              className="border border-slate-300 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-black"
+              className="form-input"
               required
             />
           </div>
@@ -100,7 +110,7 @@ const AddContact = () => {
             placeholder="Email Address"
             value={formData.email}
             onChange={handleChange}
-            className="w-full border border-slate-300 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-black"
+            className="form-input"
             required
           />
 
@@ -110,7 +120,7 @@ const AddContact = () => {
             placeholder="Phone Number"
             value={formData.phone}
             onChange={handleChange}
-            className="w-full border border-slate-300 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-black"
+            className="form-input"
             required
           />
 
@@ -120,7 +130,7 @@ const AddContact = () => {
             placeholder="Company Name"
             value={formData.company}
             onChange={handleChange}
-            className="w-full border border-slate-300 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-black"
+            className="form-input"
             required
           />
 
@@ -128,7 +138,7 @@ const AddContact = () => {
             name="status"
             value={formData.status}
             onChange={handleChange}
-            className="w-full border border-slate-300 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-black"
+            className="form-input"
           >
             <option value="Active">
               Active
@@ -139,7 +149,10 @@ const AddContact = () => {
             </option>
           </select>
 
-          <button className="w-full bg-black hover:bg-slate-800 transition text-white py-4 rounded-2xl text-lg font-semibold">
+          <button
+            type="submit"
+            className="save-btn"
+          >
             Save Contact
           </button>
         </form>
