@@ -5,19 +5,36 @@ import {
   useState,
 } from "react";
 
-import type { Contact } from "../types/contact";
+interface Contact {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  company: string;
+  status: "Active" | "Inactive";
+  createdAt: string;
+}
 
 interface ContactContextType {
   contacts: Contact[];
 
-  addContact: (contact: Contact) => void;
+  addContact: (
+    contact: Contact
+  ) => void;
 
-  deleteContact: (id: string) => void;
+  deleteContact: (
+    id: string
+  ) => void;
+
+  updateContact: (
+    contact: Contact
+  ) => void;
 }
 
 const ContactContext =
-  createContext<ContactContextType | undefined>(
-    undefined
+  createContext<ContactContextType | null>(
+    null
   );
 
 export const ContactProvider = ({
@@ -26,18 +43,16 @@ export const ContactProvider = ({
   children: React.ReactNode;
 }) => {
   const [contacts, setContacts] =
-    useState<Contact[]>([]);
+    useState<Contact[]>(() => {
+      const stored =
+        localStorage.getItem(
+          "contacts"
+        );
 
-  useEffect(() => {
-    const storedContacts =
-      localStorage.getItem("contacts");
-
-    if (storedContacts) {
-      setContacts(
-        JSON.parse(storedContacts)
-      );
-    }
-  }, []);
+      return stored
+        ? JSON.parse(stored)
+        : [];
+    });
 
   useEffect(() => {
     localStorage.setItem(
@@ -66,12 +81,26 @@ export const ContactProvider = ({
     );
   };
 
+  const updateContact = (
+    updatedContact: Contact
+  ) => {
+    setContacts((prev) =>
+      prev.map((contact) =>
+        contact.id ===
+        updatedContact.id
+          ? updatedContact
+          : contact
+      )
+    );
+  };
+
   return (
     <ContactContext.Provider
       value={{
         contacts,
         addContact,
         deleteContact,
+        updateContact,
       }}
     >
       {children}
@@ -79,15 +108,16 @@ export const ContactProvider = ({
   );
 };
 
-export const useContacts = () => {
-  const context =
-    useContext(ContactContext);
+export const useContacts =
+  () => {
+    const context =
+      useContext(ContactContext);
 
-  if (!context) {
-    throw new Error(
-      "useContacts must be used within ContactProvider"
-    );
-  }
+    if (!context) {
+      throw new Error(
+        "useContacts must be used inside provider"
+      );
+    }
 
-  return context;
-};
+    return context;
+  };

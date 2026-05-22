@@ -4,11 +4,13 @@ import { Link } from "react-router-dom";
 
 import { useContacts } from "../context/ContactContext";
 
-import "../App.css";
+import "../index.css";
 
 const Home = () => {
-  const { contacts, deleteContact } =
-    useContacts();
+  const {
+    contacts,
+    deleteContact,
+  } = useContacts();
 
   const [search, setSearch] =
     useState("");
@@ -62,8 +64,7 @@ const Home = () => {
           </h1>
 
           <p className="subtitle">
-            Manage your professional
-            contacts
+            Manage your professional contacts
           </p>
         </div>
 
@@ -152,40 +153,46 @@ const Home = () => {
 
         {filteredContacts.length ===
         0 ? (
-          <div className="empty-state">
-            <div className="empty-icon">
-              📇
-            </div>
-
-            <h2>
+          <div
+            className="contact-card"
+            style={{
+              textAlign: "center",
+              padding: "60px",
+            }}
+          >
+            <h1>
               No Contacts Found
-            </h2>
+            </h1>
 
-            <p>
-              Start adding contacts to
-              build your network
+            <p className="contact-info">
+              Add contacts to see
+              them here
             </p>
           </div>
         ) : (
           <div className="contacts-grid">
             {filteredContacts.map(
               (contact) => (
-                <div
+                <Link
+                  to={`/contact/${contact.id}`}
                   key={contact.id}
-                  className="contact-card"
+                  style={{
+                    textDecoration:
+                      "none",
+                  }}
                 >
-                  {/* Avatar */}
+                  <div className="contact-card">
+                    {/* Avatar */}
 
-                  <div className="avatar">
-                    {
-                      contact
-                        .firstName[0]
-                    }
-                  </div>
+                    <div className="avatar">
+                      {
+                        contact
+                          .firstName[0]
+                      }
+                    </div>
 
-                  {/* Info */}
+                    {/* Name */}
 
-                  <div>
                     <h2 className="contact-name">
                       {
                         contact.firstName
@@ -194,6 +201,8 @@ const Home = () => {
                         contact.lastName
                       }
                     </h2>
+
+                    {/* Details */}
 
                     <p className="contact-info">
                       📧{" "}
@@ -215,36 +224,79 @@ const Home = () => {
                         contact.company
                       }
                     </p>
+
+                    {/* Footer */}
+
+                    <div className="card-footer">
+                      <span
+                        className={`badge ${
+                          contact.status ===
+                          "Active"
+                            ? "active"
+                            : "inactive"
+                        }`}
+                      >
+                        {
+                          contact.status
+                        }
+                      </span>
+
+                      <div
+                        style={{
+                          display:
+                            "flex",
+                          gap: "10px",
+                        }}
+                      >
+                        {/* Edit */}
+
+                        <Link
+                          to={`/edit/${contact.id}`}
+                          className="add-btn"
+                          onClick={(
+                            e
+                          ) =>
+                            e.stopPropagation()
+                          }
+                          style={{
+                            padding:
+                              "10px 16px",
+                            fontSize:
+                              "14px",
+                          }}
+                        >
+                          Edit
+                        </Link>
+
+                        {/* Delete */}
+
+                        <button
+                          onClick={(
+                            e
+                          ) => {
+                            e.preventDefault();
+
+                            const confirmDelete =
+                              window.confirm(
+                                "Are you sure you want to delete this contact?"
+                              );
+
+                            if (
+                              confirmDelete
+                            ) {
+                              deleteContact(
+                                contact.id
+                              );
+                            }
+                          }}
+                          className="delete-btn"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
                   </div>
-
-                  {/* Footer */}
-
-                  <div className="card-footer">
-                    <span
-                      className={`badge ${
-                        contact.status ===
-                        "Active"
-                          ? "active"
-                          : "inactive"
-                      }`}
-                    >
-                      {
-                        contact.status
-                      }
-                    </span>
-
-                    <button
-                      onClick={() =>
-                        deleteContact(
-                          contact.id
-                        )
-                      }
-                      className="delete-btn"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </div>
+                </Link>
               )
             )}
           </div>
